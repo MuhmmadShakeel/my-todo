@@ -14,5 +14,5 @@ const todoSchema = new mongoose.Schema({
         required: true,
     }
 });
-const Todo = mongoose.model("todo", todoSchema);
-export default Todo;
+const User= mongoose.model("user", todoSchema);
+export default User;
