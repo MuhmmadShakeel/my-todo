@@ -1,26 +1,56 @@
 import Todo from "../model/Todomodel.js";
 export const createTodo = async (req, res) => {
-    const { text,compelted } = req.body;  
+  try {
+    const { text, completed } = req.body;
 
-    try {
-        if (!text) {
-            return res.status(400).json({ message: "Text field is required" });
-        }
-         const newTodo = new Todo({ text,compelted });
-        await newTodo.save();
-        res.status(201).json({ message: "Todo created successfully", todo: newTodo });
-    } catch (error) {
-        res.status(500).json({ message: "Server error" });
+    if (!text || text.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Todo text is required",
+      });
     }
-}
 
-export const getTodos=async(req,res)=>{
-    const todos=await Todo.find({})
-    if(!todos){
-        return res.status(400).json({message:"No Any Todo Found"})
-    }
-    return res.status(200).json({message:"the todos found here",todos})
-}
+    const newTodo = await Todo.create({
+      text: text.trim(),
+      completed: completed ?? false,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Todo created successfully",
+      data: newTodo,
+    });
+  } catch (error) {
+    console.error("CREATE TODO ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+
+export const getTodos = async (req, res) => {
+  try {
+    const todos = await Todo.find({}).sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: todos.length,
+      data: todos,   // 🔥 IMPORTANT (match frontend)
+    });
+  } catch (error) {
+    console.error("GET TODOS ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
 
 
 export const updateTodos = async (req, res) => {
@@ -29,34 +59,58 @@ export const updateTodos = async (req, res) => {
 
     const updatedTodo = await Todo.findByIdAndUpdate(
       id,
-      req.body,              
-      { new: true }          
+      req.body,
+      { new: true, runValidators: true }
     );
 
     if (!updatedTodo) {
-      return res.status(404).json({ error: "Todo not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Todo not found",
+      });
     }
 
     return res.status(200).json({
+      success: true,
       message: "Todo updated successfully",
-      updatedTodo
+      data: updatedTodo,
     });
-
   } catch (error) {
-    return res.status(500).json({ error: "Server error" });
+    console.error("UPDATE TODO ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
   }
 };
 
 
-export const deleteTodos=async(req,res)=>{
-    const {id}=req.params
-    const deletedUser=await Todo.findByIdAndDelete({_id:id})
-    try {
-        if(!deleteTodos){
-            return res.status(402).json({message:"this todo not found"})
-        }
-        return res.status(200).json({message:"the todo deleted successfully"})
-    } catch (error) {
-       return res.status(500).json({error:"internal server error"})
+export const deleteTodos = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const deletedTodo = await Todo.findByIdAndDelete(id);
+
+    if (!deletedTodo) {
+      return res.status(404).json({
+        success: false,
+        message: "Todo not found",
+      });
     }
-}
+
+    return res.status(200).json({
+      success: true,
+      message: "Todo deleted successfully",
+    });
+  } catch (error) {
+    console.error("DELETE TODO ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};

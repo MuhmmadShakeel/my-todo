@@ -1,9 +1,9 @@
 import User from '../model/model.js';
 import bcrypt from 'bcrypt';
-import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 dotenv.config();
+
 export const SingnUP = async (req, res) => {
     const { name, email, password } = req.body;
     try {
@@ -24,7 +24,6 @@ export const SingnUP = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }   
 }
-
 
 export const Login = async (req, res) => {
     const { email, password } = req.body;
